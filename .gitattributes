@@ -1,1 +1,5 @@
+# Auto detect text files and perform LF normalization
+* text=auto
+
+# Track machine learning models using Git LFS
 Models/*.pkl filter=lfs diff=lfs merge=lfs -text
