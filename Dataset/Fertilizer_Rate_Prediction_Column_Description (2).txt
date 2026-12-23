@@ -1,0 +1,321 @@
+FERTILIZER RATE PREDICTION — COLUMN DESCRIPTION
+
+Dataset grain: one synthetic field-level fertilizer recommendation record. Rows: 111,263. Columns: 72.
+
+MODELLING NOTES
+- Business objective: predict a recommended fertilizer product application rate using crop health, soil, weather, fertilizer history and equipment settings.
+- Prediction point: the recommendation date, before the planned fertilizer application.
+- Recommended_Fertilizer_Rate_kg_ha is a continuous regression outcome measured in kilograms of formulated fertilizer product per hectare.
+- Do not use the outcome column as a predictor. Exclude Field_Application_Reference from predictors. Recommendation_Date may be used for chronological train/test splitting.
+- Distinguish formulated fertilizer product mass from nutrient-specific application rates. Previous_Nitrogen_Application_kg_ha, Previous_Phosphorus_Application_kg_ha and Previous_Potassium_Application_kg_ha are nutrient rates; the outcome is product mass per hectare.
+- Some crop, soil and equipment relationships are correlated by design. Check multicollinearity and feature importance.
+- Blank values represent unavailable or unreported measurements, not zero. Impute within the training pipeline.
+- Fertilizer budget and prices use synthetic currency units. The recommended rate is synthetically generated for educational modelling and is not a real agronomic prescription. Actual fertilizer decisions require local soil tests, crop guidance and qualified agronomic review.
+
+Column naming convention: Each word begins with an uppercase letter and words are separated by underscores.
+
+1. Field identification and crop context
+----------------------------------------
+Field_Application_Reference
+  Data type: Categorical/Text
+  Missing: 0 (0.00%)
+  Description: Unique identifier for one field-level fertilizer recommendation record. Administrative key; exclude from predictors.
+Recommendation_Date
+  Data type: Date
+  Missing: 0 (0.00%)
+  Description: Date on which the fertilizer recommendation was prepared. Use for chronological validation.
+Region
+  Data type: Categorical/Text
+  Missing: 0 (0.00%)
+  Description: Broad geographic region where the field is located.
+District
+  Data type: Categorical/Text
+  Missing: 0 (0.00%)
+  Description: Administrative district of the field.
+Farm_Operation_Type
+  Data type: Categorical/Text
+  Missing: 0 (0.00%)
+  Description: Farm operating model, such as smallholder, commercial, cooperative, plantation or contract farming.
+Primary_Crop_Type
+  Data type: Categorical/Text
+  Missing: 0 (0.00%)
+  Description: Main crop cultivated in the field; nutrient demand varies by crop.
+Crop_Season_Stage
+  Data type: Categorical/Text
+  Missing: 0 (0.00%)
+  Description: Crop growth stage at the time the recommendation is prepared.
+Field_Area_Hectares
+  Data type: Numeric
+  Missing: 0 (0.00%)
+  Description: Area of the field in hectares.
+Soil_Type
+  Data type: Categorical/Text
+  Missing: 0 (0.00%)
+  Description: Soil textural or locally classified soil group.
+Soil_pH
+  Data type: Numeric
+  Missing: 0 (0.00%)
+  Description: Soil acidity or alkalinity measured on the pH scale.
+Soil_Organic_Matter_Percent
+  Data type: Numeric
+  Missing: 4,603 (4.14%)
+  Description: Estimated soil organic matter content as a percentage.
+
+2. Soil chemistry and crop health
+---------------------------------
+Soil_Nitrogen_mg_kg
+  Data type: Numeric
+  Missing: 3,839 (3.45%)
+  Description: Measured available soil nitrogen concentration in milligrams per kilogram.
+Soil_Phosphorus_mg_kg
+  Data type: Numeric
+  Missing: 3,867 (3.48%)
+  Description: Measured available soil phosphorus concentration in milligrams per kilogram.
+Soil_Potassium_mg_kg
+  Data type: Numeric
+  Missing: 3,826 (3.44%)
+  Description: Measured available soil potassium concentration in milligrams per kilogram.
+Soil_Moisture_Percent
+  Data type: Numeric
+  Missing: 5,575 (5.01%)
+  Description: Volumetric or field-estimated soil moisture percentage.
+Soil_Electrical_Conductivity_dS_m
+  Data type: Numeric
+  Missing: 7,789 (7.00%)
+  Description: Soil electrical conductivity in decisiemens per metre; an indicator associated with soluble salt levels.
+Soil_Temperature_C
+  Data type: Numeric
+  Missing: 4,449 (4.00%)
+  Description: Soil temperature in degrees Celsius.
+Soil_Bulk_Density_g_cm3
+  Data type: Numeric
+  Missing: 0 (0.00%)
+  Description: Soil dry bulk density in grams per cubic centimetre.
+Soil_Cation_Exchange_Capacity
+  Data type: Numeric
+  Missing: 6,776 (6.09%)
+  Description: Soil cation exchange capacity, a measure of nutrient-retention capacity; reported in a synthetic consistent lab unit.
+Soil_Texture_Index
+  Data type: Numeric
+  Missing: 4,065 (3.65%)
+  Description: Synthetic 0–100 soil texture suitability/structure index.
+Crop_Health_Index
+  Data type: Numeric
+  Missing: 0 (0.00%)
+  Description: Synthetic 0–100 assessment of crop health at recommendation time.
+Leaf_Color_Index
+  Data type: Numeric
+  Missing: 8,824 (7.93%)
+  Description: Synthetic 0–100 leaf-colour measure that can help indicate crop nutrient status.
+Canopy_Cover_Percent
+  Data type: Numeric
+  Missing: 4,930 (4.43%)
+  Description: Percentage of ground area covered by the crop canopy.
+NDVI_Index
+  Data type: Numeric
+  Missing: 6,753 (6.07%)
+  Description: Normalized Difference Vegetation Index, represented on a 0–1 scale.
+Leaf_Chlorophyll_Index
+  Data type: Numeric
+  Missing: 9,158 (8.23%)
+  Description: Synthetic 0–100 leaf chlorophyll indicator.
+Pest_Pressure_Index
+  Data type: Numeric
+  Missing: 5,588 (5.02%)
+  Description: Synthetic 0–100 measure of pest pressure in the field.
+Disease_Severity_Index
+  Data type: Numeric
+  Missing: 6,647 (5.97%)
+  Description: Synthetic 0–100 measure of crop disease severity.
+Weed_Pressure_Index
+  Data type: Numeric
+  Missing: 5,522 (4.96%)
+  Description: Synthetic 0–100 measure of weed pressure.
+Crop_Growth_Index
+  Data type: Numeric
+  Missing: 0 (0.00%)
+  Description: Synthetic 0–100 assessment of crop growth progress.
+
+3. Yield, climate and water conditions
+--------------------------------------
+Target_Yield_Tonnes_Ha
+  Data type: Numeric
+  Missing: 0 (0.00%)
+  Description: Planned or target crop yield in tonnes per hectare.
+Historical_Yield_Tonnes_Ha
+  Data type: Numeric
+  Missing: 0 (0.00%)
+  Description: Historical average crop yield in tonnes per hectare.
+Annual_Rainfall_mm
+  Data type: Numeric
+  Missing: 0 (0.00%)
+  Description: Annual or crop-cycle rainfall total in millimetres.
+Forecast_Rainfall_mm
+  Data type: Numeric
+  Missing: 4,528 (4.07%)
+  Description: Forecast rainfall over the relevant planning window in millimetres.
+Average_Temperature_C
+  Data type: Numeric
+  Missing: 0 (0.00%)
+  Description: Average ambient temperature for the crop planning period in degrees Celsius.
+Relative_Humidity_Percent
+  Data type: Numeric
+  Missing: 4,456 (4.00%)
+  Description: Relative humidity expressed as a percentage.
+Irrigation_Method
+  Data type: Categorical/Text
+  Missing: 0 (0.00%)
+  Description: Primary water-delivery method used in the field.
+Irrigation_Efficiency_Percent
+  Data type: Numeric
+  Missing: 5,453 (4.90%)
+  Description: Estimated irrigation system efficiency as a percentage.
+Water_Availability_Index
+  Data type: Numeric
+  Missing: 4,888 (4.39%)
+  Description: Synthetic 0–100 measure of water availability for crop production.
+Field_Slope_Degrees
+  Data type: Numeric
+  Missing: 0 (0.00%)
+  Description: Approximate field slope in degrees.
+Soil_Drainage_Index
+  Data type: Numeric
+  Missing: 5,695 (5.12%)
+  Description: Synthetic 0–100 assessment of soil drainage performance.
+
+4. Fertilizer history and product selection
+-------------------------------------------
+Previous_Fertilizer_Rate_kg_ha
+  Data type: Numeric
+  Missing: 4,425 (3.98%)
+  Description: Fertilizer product mass applied in the previous comparable crop cycle, in kilograms per hectare.
+Organic_Manure_Rate_kg_ha
+  Data type: Numeric
+  Missing: 6,643 (5.97%)
+  Description: Organic manure applied in kilograms per hectare during the relevant prior or current preparation period.
+Previous_Nitrogen_Application_kg_ha
+  Data type: Numeric
+  Missing: 6,659 (5.98%)
+  Description: Previous nitrogen nutrient application rate in kilograms of nitrogen per hectare.
+Previous_Phosphorus_Application_kg_ha
+  Data type: Numeric
+  Missing: 6,814 (6.12%)
+  Description: Previous phosphorus nutrient application rate in kilograms of phosphorus per hectare.
+Previous_Potassium_Application_kg_ha
+  Data type: Numeric
+  Missing: 6,666 (5.99%)
+  Description: Previous potassium nutrient application rate in kilograms of potassium per hectare.
+Fertilizer_Product_Type
+  Data type: Categorical/Text
+  Missing: 0 (0.00%)
+  Description: Fertilizer product or formulation considered for the field.
+Fertilizer_Nutrient_Content_Percent
+  Data type: Numeric
+  Missing: 5,567 (5.00%)
+  Description: Approximate nitrogen content percentage of the selected fertilizer product; formulation-dependent.
+Application_Method
+  Data type: Categorical/Text
+  Missing: 0 (0.00%)
+  Description: Planned fertilizer placement or application method.
+
+5. Application equipment and operational capability
+---------------------------------------------------
+Application_Equipment_Type
+  Data type: Categorical/Text
+  Missing: 0 (0.00%)
+  Description: Equipment type intended for fertilizer application.
+Equipment_Age_Years
+  Data type: Numeric
+  Missing: 0 (0.00%)
+  Description: Age of the fertilizer application equipment in years.
+Equipment_Calibration_Index
+  Data type: Numeric
+  Missing: 5,015 (4.51%)
+  Description: Synthetic 0–100 measure of equipment calibration quality; higher values indicate better calibration.
+Application_Speed_km_h
+  Data type: Numeric
+  Missing: 0 (0.00%)
+  Description: Planned equipment travel speed during application, in kilometres per hour.
+Working_Width_m
+  Data type: Numeric
+  Missing: 0 (0.00%)
+  Description: Effective application width of the equipment in metres.
+Fertilizer_Flow_Rate_kg_min
+  Data type: Numeric
+  Missing: 0 (0.00%)
+  Description: Equipment fertilizer delivery flow rate in kilograms per minute.
+GPS_Accuracy_Index
+  Data type: Numeric
+  Missing: 7,826 (7.03%)
+  Description: Synthetic 0–100 measure of GPS positioning accuracy; higher values indicate better precision.
+Variable_Rate_Application_Flag
+  Data type: Integer
+  Missing: 0 (0.00%)
+  Description: 1 indicates variable-rate application capability is used; 0 indicates conventional uniform-rate application.
+Operator_Experience_Years
+  Data type: Numeric
+  Missing: 0 (0.00%)
+  Description: Years of experience of the equipment operator.
+Labor_Availability_Index
+  Data type: Numeric
+  Missing: 4,521 (4.06%)
+  Description: Synthetic 0–100 measure of labor availability for field operations.
+Fertilizer_Budget
+  Data type: Numeric
+  Missing: 0 (0.00%)
+  Description: Available fertilizer budget in synthetic currency units for the field or planning unit.
+
+6. Budget, environmental and field conditions
+---------------------------------------------
+Fertilizer_Unit_Price
+  Data type: Numeric
+  Missing: 0 (0.00%)
+  Description: Estimated fertilizer product price in synthetic currency units per kilogram.
+Distance_To_Fertilizer_Supplier_Km
+  Data type: Numeric
+  Missing: 0 (0.00%)
+  Description: Approximate distance to the fertilizer supplier in kilometres.
+Sustainability_Priority_Index
+  Data type: Numeric
+  Missing: 0 (0.00%)
+  Description: Synthetic 0–100 measure of the operation's priority for reducing nutrient loss and environmental impact.
+Regulatory_Constraint_Index
+  Data type: Numeric
+  Missing: 0 (0.00%)
+  Description: Synthetic 0–100 measure of the strength of relevant fertilizer-use or environmental constraints.
+Weather_Risk_Index
+  Data type: Numeric
+  Missing: 0 (0.00%)
+  Description: Synthetic 0–100 measure of weather-related risk to fertilizer application and nutrient uptake.
+Field_Compaction_Index
+  Data type: Numeric
+  Missing: 0 (0.00%)
+  Description: Synthetic 0–100 measure of soil compaction severity; higher values indicate greater compaction.
+Soil_Salinity_Index
+  Data type: Numeric
+  Missing: 0 (0.00%)
+  Description: Synthetic 0–100 measure of soil salinity pressure.
+Micronutrient_Adequacy_Index
+  Data type: Numeric
+  Missing: 7,599 (6.83%)
+  Description: Synthetic 0–100 measure of the adequacy of key micronutrients.
+Crop_Plant_Density_Per_Ha
+  Data type: Integer
+  Missing: 0 (0.00%)
+  Description: Estimated number of crop plants per hectare.
+Crop_Density_Index
+  Data type: Numeric
+  Missing: 0 (0.00%)
+  Description: Synthetic 0–100 measure of crop stand density.
+Days_After_Sowing
+  Data type: Numeric
+  Missing: 0 (0.00%)
+  Description: Number of days elapsed since sowing.
+Fertilizer_Application_Window_Days
+  Data type: Numeric
+  Missing: 0 (0.00%)
+  Description: Estimated number of days remaining in the practical application window.
+Recommended_Fertilizer_Rate_kg_ha
+  Data type: Numeric
+  Missing: 0 (0.00%)
+  Description: Recommended mass of formulated fertilizer product in kilograms per hectare. This is the continuous regression outcome. It is a synthetic recommendation, not a field-specific agronomic prescription.
