@@ -1,0 +1,10 @@
+EDA Analysis,Result
+Dataset Rows,111263
+Dataset Columns,72
+Target Variable,Recommended_Fertilizer_Rate_kg_ha
+Missing Values,178966
+Duplicate Rows,0
+Target Mean,99.85792788258449
+Target Minimum,10.0
+Target Maximum,205.19
+EDA Graphs Saved,21
