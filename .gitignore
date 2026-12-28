@@ -30,3 +30,10 @@ env/
 *.log
 .DS_Store
 Thumbs.db
+# API database files
+API/*.db
+API/*.db-journal
+
+# API secret credentials
+.env
+API/.env
