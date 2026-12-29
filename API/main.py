@@ -1,12 +1,30 @@
 
 from fastapi import FastAPI
 
+from database import engine, Base
+from user_management import router as auth_router
+
+# Import models so SQLAlchemy can register the tables
+import models
+
+
+# Create database tables
+Base.metadata.create_all(bind=engine)
+
+
+# Create FastAPI application
 app = FastAPI(
     title="Fertilizer Rate Prediction API",
-    description="An AI-based application for predicting recommended fertilizer rates.",
+    description="AI-based fertilizer rate prediction and user management system.",
     version="1.0.0"
 )
 
+
+# Include authentication routes
+app.include_router(auth_router)
+
+
+# Landing endpoint
 @app.get("/")
 def home():
     return {

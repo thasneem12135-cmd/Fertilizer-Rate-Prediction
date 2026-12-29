@@ -12,7 +12,10 @@ from sqlalchemy.orm import relationship
 from database import Base
 
 
-# User account table
+# --------------------------------
+# 1. USER ACCOUNT TABLE
+# --------------------------------
+
 class User(Base):
     __tablename__ = "users"
 
@@ -36,7 +39,6 @@ class User(Base):
         server_default=func.now()
     )
 
-    # Relationship with password history
     password_history = relationship(
         "PasswordHistory",
         back_populates="user",
@@ -44,7 +46,10 @@ class User(Base):
     )
 
 
-# Password history table
+# --------------------------------
+# 2. PASSWORD HISTORY TABLE
+# --------------------------------
+
 class PasswordHistory(Base):
     __tablename__ = "password_history"
 
@@ -67,3 +72,38 @@ class PasswordHistory(Base):
         "User",
         back_populates="password_history"
     )
+
+
+# --------------------------------
+# 3. REVOKED TOKEN TABLE
+# --------------------------------
+
+class RevokedToken(Base):
+    __tablename__ = "revoked_tokens"
+
+    id = Column(Integer, primary_key=True, index=True)
+
+    jti = Column(
+        String(255),
+        unique=True,
+        index=True,
+        nullable=False
+    )
+
+    user_id = Column(
+        Integer,
+        ForeignKey("users.id"),
+        nullable=False
+    )
+
+    revoked_at = Column(
+        DateTime(timezone=True),
+        server_default=func.now()
+    )
+
+    expires_at = Column(
+        DateTime(timezone=True),
+        nullable=False
+    )
+
+    user = relationship("User")
