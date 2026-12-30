@@ -3,6 +3,7 @@ from fastapi import FastAPI
 
 from database import engine, Base
 from user_management import router as auth_router
+from admin_management import router as admin_router
 
 # Import models so SQLAlchemy can register the tables
 import models
@@ -22,6 +23,9 @@ app = FastAPI(
 
 # Include authentication routes
 app.include_router(auth_router)
+
+# Include admin user management routes
+app.include_router(admin_router)
 
 
 # Landing endpoint
