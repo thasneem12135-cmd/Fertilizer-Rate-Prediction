@@ -1,4 +1,3 @@
-
 from pydantic import BaseModel, EmailStr, Field, ConfigDict
 
 
@@ -42,3 +41,29 @@ class UserResponse(BaseModel):
 class TokenResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"
+
+
+# Fertilizer prediction request
+class FertilizerPredictionRequest(BaseModel):
+    crop_stage: str
+    crop_type: str
+
+    nitrogen: float = Field(ge=0)
+    phosphorus: float = Field(ge=0)
+    potassium: float = Field(ge=0)
+
+    pest_pressure: float = Field(ge=0, le=100)
+    weed_pressure: float = Field(ge=0, le=100)
+    crop_health: float = Field(ge=0, le=100)
+
+    target_yield: float = Field(ge=0)
+    micronutrient_adequacy: float = Field(ge=0, le=100)
+    soil_moisture: float = Field(ge=0, le=100)
+    historical_yield: float = Field(ge=0)
+    field_compaction: float = Field(ge=0, le=100)
+
+
+# Fertilizer prediction response
+class FertilizerPredictionResponse(BaseModel):
+    predicted_fertilizer_rate_kg_ha: float
+    message: str
