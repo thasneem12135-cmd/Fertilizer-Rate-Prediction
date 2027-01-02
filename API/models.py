@@ -5,6 +5,8 @@ from sqlalchemy import (
     String,
     DateTime,
     ForeignKey,
+    Float,
+    JSON,
     func
 )
 from sqlalchemy.orm import relationship
@@ -41,6 +43,12 @@ class User(Base):
 
     password_history = relationship(
         "PasswordHistory",
+        back_populates="user",
+        cascade="all, delete-orphan"
+    )
+
+    predictions = relationship(
+        "PredictionHistory",
         back_populates="user",
         cascade="all, delete-orphan"
     )
@@ -107,3 +115,37 @@ class RevokedToken(Base):
     )
 
     user = relationship("User")
+
+
+# --------------------------------
+# 4. PREDICTION HISTORY TABLE
+# --------------------------------
+
+class PredictionHistory(Base):
+    __tablename__ = "prediction_history"
+
+    id = Column(Integer, primary_key=True, index=True)
+
+    user_id = Column(
+        Integer,
+        ForeignKey("users.id"),
+        nullable=False,
+        index=True
+    )
+
+    input_data = Column(JSON, nullable=False)
+
+    predicted_fertilizer_rate_kg_ha = Column(
+        Float,
+        nullable=False
+    )
+
+    created_at = Column(
+        DateTime(timezone=True),
+        server_default=func.now()
+    )
+
+    user = relationship(
+        "User",
+        back_populates="predictions"
+    )

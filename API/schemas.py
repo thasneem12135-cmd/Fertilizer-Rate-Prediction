@@ -1,3 +1,4 @@
+
 from pydantic import BaseModel, EmailStr, Field, ConfigDict
 
 
@@ -65,5 +66,6 @@ class FertilizerPredictionRequest(BaseModel):
 
 # Fertilizer prediction response
 class FertilizerPredictionResponse(BaseModel):
+    prediction_id: int
     predicted_fertilizer_rate_kg_ha: float
     message: str

@@ -1,33 +1,46 @@
+
 from pathlib import Path
+
 import joblib
+import numpy as np
+import pandas as pd
+
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy.orm import Session
+
+from database import get_db
+from authentication import get_current_user
+from models import User, PredictionHistory
+from schemas import (
+    FertilizerPredictionRequest,
+    FertilizerPredictionResponse
+)
 
 
-# Project directory
+# --------------------------------
+# 1. LOAD TRAINED MODEL
+# --------------------------------
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Final trained model path
 MODEL_PATH = BASE_DIR / "Models" / "random_forest_round2_model.pkl"
 
-
-# Load the complete prediction system
 prediction_system = joblib.load(MODEL_PATH)
 
-# Extract model components
 model = prediction_system["model"]
 preprocessor = prediction_system["preprocessor"]
 selected_features = prediction_system["selected_features"]
-
 
 print("Fertilizer prediction model loaded successfully!")
 print("Model:", type(model).__name__)
 print("Preprocessor:", type(preprocessor).__name__)
 print("Selected features:", len(selected_features))
 
-import numpy as np
-import pandas as pd
 
+# --------------------------------
+# 2. CREATE PREDICTION INPUT
+# --------------------------------
 
-# Prepare input data for prediction
 def create_prediction_input(data):
 
     total_soil_nutrients = (
@@ -65,51 +78,94 @@ def create_prediction_input(data):
 
     return input_data[selected_features]
 
-# Predict recommended fertilizer rate
+
+# --------------------------------
+# 3. PREDICT FERTILIZER RATE
+# --------------------------------
+
 def predict_fertilizer_rate(data):
 
-    # Prepare input features
     input_data = create_prediction_input(data)
 
-    # Apply preprocessing
     transformed_data = preprocessor.transform(input_data)
 
-    # Generate prediction
     prediction = model.predict(transformed_data)[0]
 
-    # Return rounded prediction
     return round(float(prediction), 2)
 
 
-from fastapi import APIRouter, Depends
-from authentication import get_current_user
-from models import User
-from schemas import (
-    FertilizerPredictionRequest,
-    FertilizerPredictionResponse
-)
+# --------------------------------
+# 4. CREATE PREDICTION ROUTER
+# --------------------------------
 
-
-# Create prediction router
 router = APIRouter(
     prefix="/prediction",
     tags=["Fertilizer Prediction"]
 )
 
 
-# Fertilizer prediction endpoint
+# --------------------------------
+# 5. PREDICT AND SAVE RESULT
+# --------------------------------
+
 @router.post(
     "/predict",
     response_model=FertilizerPredictionResponse
 )
 def predict(
     data: FertilizerPredictionRequest,
+    db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
 
     predicted_rate = predict_fertilizer_rate(data)
 
+    prediction_record = PredictionHistory(
+        user_id=current_user.id,
+        input_data=data.model_dump(),
+        predicted_fertilizer_rate_kg_ha=predicted_rate
+    )
+
+    db.add(prediction_record)
+    db.commit()
+    db.refresh(prediction_record)
+
     return {
+        "prediction_id": prediction_record.id,
         "predicted_fertilizer_rate_kg_ha": predicted_rate,
-        "message": "Fertilizer rate predicted successfully"
+        "message": "Fertilizer rate predicted and saved successfully"
+    }
+
+
+# --------------------------------
+# 6. GET PREDICTION DETAILS
+# --------------------------------
+
+@router.get("/{prediction_id}")
+def get_prediction_details(
+    prediction_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+
+    prediction_record = db.query(PredictionHistory).filter(
+        PredictionHistory.id == prediction_id,
+        PredictionHistory.user_id == current_user.id
+    ).first()
+
+    if not prediction_record:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Prediction not found"
+        )
+
+    return {
+        "prediction_id": prediction_record.id,
+        "user_id": prediction_record.user_id,
+        "input_data": prediction_record.input_data,
+        "predicted_fertilizer_rate_kg_ha": (
+            prediction_record.predicted_fertilizer_rate_kg_ha
+        ),
+        "created_at": prediction_record.created_at,
+        "message": "Prediction details retrieved successfully"
     }
